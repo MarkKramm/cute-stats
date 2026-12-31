@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 244">
+<defs>
+ <path id="heart" d="M0 10C-41 -14 -9 -31 0 -13C10 -32 40 -12 0 10Z" fill="#f98799"/>
+ <g id="star" fill="#ffcf70" stroke="#b87845" stroke-width="1.6"><path d="M0-12Q2-1 9 0Q1 3 0 12Q-2 2-9 0Q-2-2 0-12Z"/></g>
+ <g id="flower" stroke="#926057" stroke-width="1.6" fill="#fffef6">
+ <path d="M-4-6C-6-18 8-16 5-5C17-10 18 4 7 4C17 13 2 18 0 7C-5 19-17 9-7 3C-20 1-13-12-4-6Z"/><circle r="4" fill="#ffcf66"/></g>
+ <g id="face" fill="none" stroke="#593b3b" stroke-width="3.6" stroke-linecap="round">
+ <g fill="#ffa3a4" stroke="none"><ellipse cx="-43" cy="11" rx="13" ry="7"/><ellipse cx="43" cy="11" rx="13" ry="7"/></g>
+ <path d="M-36 1q6-10 13 0m46 0q6-10 13 0M-9 7q4 8 9 0q5 8 9 0"/>
+ <path stroke-width="2" stroke="#ffe3d7" d="M-47 10l-2 4m9-4-2 4m82-4-2 4m9-4-2 4"/>
+ </g>
+</defs>
+<ellipse cx="213" cy="218" rx="165" ry="12" fill="#efb6ae" opacity=".43"/>
+<g stroke-linecap="round" stroke-linejoin="round" stroke="#64413c" stroke-width="4">
+<path fill="#ffc892" d="M290 186Q347 210 356 168C362 141 396 151 383 181Q366 228 292 212"/>
+<path stroke="#ed9961" stroke-width="8" fill="none" d="M362 166l15 6m-26 12 12 12"/>
+<path fill="#fffdf5" d="M136 190Q87 210 69 180C56 161 31 177 48 197Q73 229 142 213"/>
+<path fill="#ffc892" d="M222 139Q181 174 201 205Q205 221 267 216Q335 223 329 193Q328 161 302 137Z"/>
+<path fill="#fffdf5" d="M114 138Q78 165 96 207Q105 221 160 216Q215 219 219 201Q226 159 184 136Z"/>
+<g transform="translate(268 114) rotate(-9)">
+<path fill="#ffce99" d="M-72-20Q-83-93-37-49Q-12-58 25-49Q76-99 67-22C104 32 52 57 0 56Q-109 53-72-20Z"/>
+<path fill="#ff9995" stroke="none" d="M39-42q22-26 17 10M-63-30q-3-30 14-13"/>
+<path fill="none" stroke="#ef9e66" stroke-width="9" d="M-19-46l3 10M0-47v16m19-13-3 9M73-3l-8 2m7 16-7-2"/>
+<path fill="#fff9ee" stroke="none" d="M-58 34Q-47 15-28 16Q-12 18-6 3Q0-8 7 4Q10 16 29 16Q49 15 57 37Q44 51 0 54Q-41 52-58 34Z"/>
+<use href="#face" y="6"/><path d="M64 10l23-5m-23 14 20 4" stroke-width="2.5"/>
+</g>
+<g transform="translate(146 115) rotate(9)">
+<path fill="#fffdf6" d="M-70-22Q-78-94-31-49Q1-59 34-48Q80-95 70-20C103 42 43 56 0 56Q-111 53-70-22Z"/>
+<path fill="#ffb8ae" stroke="none" d="M45-40q20-25 15 12M-59-30q-4-30 15-13"/>
+<use href="#face" y="6"/><path d="M-63 9l-23-5m23 14-21 4" stroke-width="2.5"/>
+<g transform="translate(-55 -38) rotate(-25)" fill="#fb899c" stroke-width="3">
+<path d="M0 0Q-34-30-27 9Q-24 21 0 4Q26 21 26 7Q32-26 0 0"/><circle r="7"/></g>
+</g>
+<use href="#heart" transform="translate(207 195) scale(1.6)" stroke-width="2.2"/>
+<path fill="#fffdf5" d="M163 176C183 156 205 185 185 194Q176 198 163 189"/>
+<path fill="#ffce99" d="M251 176C231 156 209 185 229 194Q238 198 251 189"/>
+<path fill="#fffdf5" d="M116 214q8-24 30 2m7 0q11-21 27 0"/>
+<path fill="#ffce99" d="M244 216q15-23 29 0m6 0q12-24 29-2"/>
+</g>
+<use href="#heart" transform="translate(209 43) rotate(-9) scale(1.14)" stroke="#9c4f53" stroke-width="2.6"/>
+<path d="M199 31q2-4 5-3" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>
+<use href="#heart" transform="translate(56 81) rotate(-20) scale(.6)"/><use href="#heart" transform="translate(364 101) rotate(19) scale(.52)"/>
+<use href="#star" x="36" y="130"/><use href="#star" x="314" y="30"/><use href="#star" x="121" y="32"/><use href="#star" x="391" y="73"/>
+<use href="#flower" x="76" y="218"/><use href="#flower" x="344" y="214"/><use href="#flower" transform="translate(373 214) scale(.61)"/>
+</svg>
