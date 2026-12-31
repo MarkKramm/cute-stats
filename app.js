@@ -113,8 +113,8 @@ function overview() {
       '<div class="grid">' +
         join(
           records,
-          ([label, v, d]) =>
-            `<div class="record">${label}<strong>${v}</strong><small>${d}</small></div>`,
+          ([label, v, d], i) =>
+            `<div class="record"><span aria-hidden="true">${["💬", "🌙", "☀️", "💤", "💌", "📆"][i]}</span> ${label}<strong>${v}</strong><small>${d}</small></div>`,
         ) +
         "</div>",
       "wide",
@@ -127,11 +127,14 @@ function overview() {
     panel(
       t("Love notes", "Sevgi dolu mesajlar"),
       `<p>${t("How often we sent a little love", "Mesajlarımızdaki sevgi oranı")}</p>` +
-        join(["her", "me"], (k) =>
-          row(
-            nameOf(k),
-            num(S.love[k].n) + messages + " · <b>" + S.love[k].pct + "%</b>",
-          ),
+        join(
+          ["her", "me"],
+          (k) =>
+            row(
+              nameOf(k),
+              num(S.love[k].n) + messages + " · <b>" + S.love[k].pct + "%</b>",
+            ) +
+            `<div class="track love ${k}"><div style="width:${S.love[k].pct}%"></div></div>`,
         ),
     ) +
     "</div>"
@@ -197,36 +200,51 @@ function words() {
     (a, b) => a - b,
   );
   return (
-    '<div class="panels peers">' +
-    panel(t("Our pet names", "Takma adlarımız"), chips(names), "wide") +
+    '<div class="panels sweets">' +
+    panel(
+      t("Our pet names", "Takma adlarımız"),
+      '<div class="favorites">' +
+        join(
+          names.slice(0, 3),
+          ([label, n], i) =>
+            `<div><small>♡ ${i + 1}</small><b>${label}</b>${num(n)}</div>`,
+        ) +
+        "</div>" +
+        chips(names.slice(3)),
+    ) +
     panel(
       t("Things we say", "Sık söylediklerimiz"),
-      join(Object.entries(S.counters).sort(popular), ([k, v]) =>
-        split(labels[k], v),
-      ),
+      '<div class="comparisons">' +
+        join(Object.entries(S.counters).sort(popular), ([k, v]) =>
+          split(labels[k], v),
+        ) +
+        "</div>",
     ) +
     panel(
       t("Our emojis", "Emojilerimiz"),
-      join([...emojis].sort(popular).slice(0, 12), ([e, v]) => split(e, v)),
+      '<div class="comparisons emojis">' +
+        join([...emojis].sort(popular).slice(0, 12), ([e, v]) => split(e, v)) +
+        "</div>",
     ) +
     panel(
       t("Words only one of us uses", "Sadece birimizin kullandığı kelimeler"),
-      join(
-        ["her", "me"],
-        (k) => "<h3>" + nameOf(k) + "</h3>" + chips(S["words_only_" + k]),
-      ),
-      "wide",
+      '<div class="vocab">' +
+        join(
+          ["her", "me"],
+          (k) =>
+            "<div><h3>" +
+            nameOf(k) +
+            "</h3>" +
+            chips(S["words_only_" + k]) +
+            "</div>",
+        ) +
+        "</div>",
     ) +
     panel(
       t("Baby inflation", "Bebek enflasyonu"),
       '<div class="babies">' +
-        join(
-          babies,
-          (n) =>
-            `<b style="font-size:${15 + Math.log2(n) * 1.7}px">${num(n)}</b>`,
-        ) +
-        " ♡</div>",
-      "wide",
+        join(babies, (n) => "<b>" + num(n) + "</b>") +
+        "</div>",
     ) +
     "</div>"
   );
@@ -248,41 +266,83 @@ function timeline() {
     chocolate: t("First “dark chocolate”", "İlk “esmer çikolata”"),
     meme: t("First meme", "İlk meme"),
   };
-  const line = (label, d) =>
-    row("<i>♥</i> " + label, "<small>" + date(d) + "</small>");
-  const firsts = Object.entries(S.firsts).sort((a, b) =>
-    a[1].localeCompare(b[1]),
-  );
-  return (
-    '<div class="panels peers">' +
-    panel(
-      t("Our firsts", "İlklerimiz"),
-      join(firsts, ([k, d]) => line(titles[k], d)),
-    ) +
-    "<div>" +
-    panel(
-      t("Milestones", "Kilometre taşları"),
-      join(S.milestones, (m) =>
-        line(num(m.n) + t(" messages", ". mesaj"), m.date),
-      ),
-    ) +
-    panel(
-      t("Who said it first?", "İlk kim söyledi?"),
-      join(S.pet_firsts, (p) =>
-        row(
-          PET_LABEL[p.word],
-          nameOf(p.who) +
-            "<br><small>" +
-            date(p.date) +
-            " · " +
-            p.date.slice(11, 16) +
-            "</small>",
-        ),
-      ),
-    ) +
-    "</div></div>"
-  );
+  const types = [
+    t("All", "Tümü"),
+    t("Our firsts", "İlklerimiz"),
+    t("Nicknames", "Takma adlar"),
+    t("Milestones", "Dönüm noktaları"),
+  ];
+  const symbols = {
+    message: "💬",
+    photo: "📷",
+    love_you_her: "💗",
+    love_letter: "💌",
+    domates: "🍅",
+    opucuk: "💋",
+    kucak: "🫂",
+    voice: "🎙️",
+    lullaby: "🎵",
+    mahal_kita: "💕",
+    evlen: "💍",
+    fight: "🌧️",
+    chocolate: "🍫",
+    meme: "😂",
+  };
+  const events = [
+    ...Object.entries(S.firsts).map(([key, when]) => ({
+      type: 1,
+      when,
+      label: titles[key],
+      icon: symbols[key],
+    })),
+    ...S.pet_firsts.map((p) => ({
+      type: 2,
+      when: p.date,
+      label: "“" + PET_LABEL[p.word] + "”",
+      icon: p.who === "her" ? "M" : "JM",
+      person: p.who,
+      detail: t("First said by ", "İlk söyleyen · ") + nameOf(p.who),
+    })),
+    ...S.milestones.map((m) => ({
+      type: 3,
+      when: m.date,
+      label: num(m.n) + t(" messages", ". mesaj"),
+      icon: "🏆",
+      detail: nameOf(m.sender),
+    })),
+  ].sort((a, b) => a.when.localeCompare(b.when));
+  const groups = new Map();
+  for (const event of events) {
+    if (filter && event.type !== filter) continue;
+    const day = event.when.slice(0, 10);
+    if (!groups.has(day)) groups.set(day, []);
+    groups.get(day).push(event);
+  }
+  let month = "";
+  const rows = join([...groups], ([day, items]) => {
+    const stamp = new Date(day + "T12:00:00");
+    const fmt = (options) =>
+      stamp.toLocaleDateString(t("en-US", "tr-TR"), options);
+    const heading = fmt({ month: "long", year: "numeric" });
+    const divider =
+      month !== heading ? `<h3 class="month">${heading}</h3>` : "";
+    month = heading;
+    return (
+      divider +
+      `<section class="day">
+      <time datetime="${day}" aria-label="${date(day)}"><b>${day.slice(8)}</b>${fmt({ weekday: "short" })}</time>
+      <div class="moments">${join(items, (e) => {
+        const info = [e.detail, e.when.slice(11, 16)]
+          .filter(Boolean)
+          .join(" · ");
+        return `<div class="moment kind${e.type} ${e.person || ""}"><span aria-hidden="true">${e.icon}</span><div><b>${e.label}</b><small>${info}</small></div></div>`;
+      })}</div></section>`
+    );
+  });
+  return `<article class="journal"><div class="heading"><h2>${t("Our story", "Hikâyemiz")}</h2>
+   <div class="filters">${join(types, (label, i) => `<button data-filter="${i}" aria-pressed="${filter === i}">${label}</button>`)}</div></div>${rows}</article>`;
 }
+let filter = 0;
 function render() {
   document.documentElement.lang = t("en", "tr");
   $(".cats").setAttribute(
@@ -334,6 +394,11 @@ document.addEventListener("click", (event) => {
     page = Number(d.page);
     render();
     $("nav [aria-pressed=true]").focus({ preventScroll: true });
+  }
+  if (d.filter) {
+    filter = Number(d.filter);
+    $("#content").innerHTML = timeline();
+    $(".filters [aria-pressed=true]").focus({ preventScroll: true });
   }
   if (d.zone) {
     zone = Number(d.zone);
