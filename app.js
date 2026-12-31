@@ -18,10 +18,88 @@ const row = (a, b) =>
   `<div class="row"><span>${a}</span><span>${b}</span></div>`;
 const panel = (title, body, wide = "") =>
   `<article class="${wide}"><h2>${title}</h2>${body}</article>`;
-const chips = (items) =>
-  '<div class="chips">' +
-  join(items, ([label, n]) => `<span>${label} <b>${num(n)}</b></span>`) +
-  "</div>";
+function portrait(person) {
+  const her = person === "her";
+  return `<svg viewBox="0 0 72 64" aria-hidden="true" class="portrait">
+ <g stroke="#55383e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="${her ? "#fffdf3" : "#ffc68b"}" d="M8 29Q5-4 24 14Q35 10 48 14Q68-4 64 29C77 68-5 68 8 29Z"/>
+ <path fill="#ffaba3" stroke="none" d="M13 23l1-10 7 5M52 18l7-5 1 10"/>
+ ${her ? `<path fill="#e77589" d="M15 13Q-1 5 6 23L17 16Q31 19 23 5Z"/><circle cx="15" cy="14" r="3" fill="#ffa6ae"/>` : `<path d="M28 15l2 6m6-7v9m8-8-2 6" stroke="#db854c" stroke-width="3.4"/>`}
+ <g fill="#ffa5a0" stroke="none"><ellipse cx="18" cy="40" rx="6" ry="3"/><ellipse cx="54" cy="40" rx="6" ry="3"/></g>
+ <path fill="none" d="M19 35q3-6 7 0m20 0q4-6 7 0M31 38q2 5 5 0 3 5 5 0M12 37l-9-2m9 7-8 2m56-7 9-2m-9 7 8 2"/>
+ </g></svg>`;
+}
+function partners() {
+  return (
+    '<div class="partners">' +
+    join(
+      ["her", "me"],
+      (k) => `<div class="${k}">${portrait(k)}<b>${nameOf(k)}</b></div>`,
+    ) +
+    "</div>"
+  );
+}
+function vocabulary() {
+  const columns = [S.words_only_her, S.words_only_me];
+  const max = Math.max(...columns.flat().map(([, n]) => n));
+  function word(item) {
+    if (!item) return "<div></div>";
+    const [w, n] = item;
+    return `<div class="word"><div>${w}<b>${num(n)}</b></div><div class="meter"><span style="width:${(100 * n) / max}%"></span></div></div>`;
+  }
+  return (
+    partners() +
+    '<ol class="dictionary">' +
+    join(
+      Array.from({ length: Math.max(...columns.map((c) => c.length)) }),
+      (_, i) =>
+        `<li>${word(columns[0][i])}<small aria-hidden="true">${i + 1}</small>${word(columns[1][i])}</li>`,
+    ) +
+    "</ol>"
+  );
+}
+function podium(names) {
+  const crown = `<svg class="crown" viewBox="0 0 80 46" aria-hidden="true"><g stroke="#ae682f" stroke-width="2" stroke-linejoin="round"><path fill="#ffd271" d="M19 37L12 11Q32 29 40 5Q48 29 68 11L61 37Q40 31 19 37Z"/><path fill="#ffb552" d="M19 36Q40 30 61 36L60 42Q40 37 20 42Z"/><path fill="#ef7975" d="M40 19l4 6-4 5-4-5Z"/><g fill="#ffdc86"><circle cx="12" cy="10" r="3"/><circle cx="40" cy="5" r="3"/><circle cx="68" cy="10" r="3"/></g></g></svg>`;
+  return (
+    '<ol class="podium">' +
+    join(
+      names.slice(0, 3),
+      ([label, n], i) =>
+        `<li>${i === 0 ? crown : ""}<small>${i + 1}</small><b>${label}</b><span>${num(n)}</span></li>`,
+    ) +
+    '</ol><ol class="ranks" start="4">' +
+    join(
+      names.slice(3),
+      ([label, n], i) =>
+        `<li><small>${i + 4}</small>${label}<b>${num(n)}</b></li>`,
+    ) +
+    "</ol>"
+  );
+}
+function phrases(list, labels) {
+  return (
+    partners() +
+    '<div class="phrases">' +
+    join(list, ([k, pair]) => {
+      const value = total(pair);
+      return `<div class="phrase"><b>${num(pair.her)}</b><div><strong>${labels[k]}</strong> <small>${num(value)}</small></div><b>${num(pair.me)}</b><div class="track"><div style="width:${(pair.her / value) * 100}%"></div></div></div>`;
+    }) +
+    "</div>"
+  );
+}
+function emojiChart(list) {
+  return (
+    partners() +
+    '<div class="orbits">' +
+    join(
+      list,
+      ([e, pair]) =>
+        `<div><div class="orbit" style="--share:${(100 * pair.her) / total(pair)}%"><span>${e}</span></div><b>${num(total(pair))}</b><small><span>${num(pair.her)}</span> · <span>${num(pair.me)}</span></small></div>`,
+    ) +
+    "</div>"
+  );
+}
+
 const icons = [
   '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
   '<path d="M12 21S2 15 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 7-10 13-10 13Z"/>',
@@ -70,6 +148,14 @@ function overview() {
     a.chars > b.chars ? a : b,
   );
   const messages = t(" messages", " mesaj");
+  const illustrations = [
+    "M5 18C-1 14 1 4 12 4S25 18 13 19H9L4 22ZM8 10h8M8 13h5",
+    "M18 18A9 9 0 1 1 8 3Q5 17 18 18ZM17 3v7m-3-3h6",
+    "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2",
+    "M4 12h7l-7 8h7m1-16h8l-8 9h8",
+    "M2 5h20v15H2ZM2 6l10 8 10-8M2 20l7-8m13 8-7-8",
+    "M3 5h18v16H3ZM3 10h18M7 3v4m10-4v4m-9 8 3 3 5-5",
+  ];
   const records = [
     [
       t("Busiest day", "En yoğun gün"),
@@ -114,7 +200,7 @@ function overview() {
         join(
           records,
           ([label, v, d], i) =>
-            `<div class="record"><span aria-hidden="true">${["💬", "🌙", "☀️", "💤", "💌", "📆"][i]}</span> ${label}<strong>${v}</strong><small>${d}</small></div>`,
+            `<div class="record"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${illustrations[i]}"/></svg></span> ${label}<strong>${v}</strong><small>${d}</small></div>`,
         ) +
         "</div>",
       "wide",
@@ -158,11 +244,30 @@ function drawChart() {
     .forEach((btn) =>
       btn.setAttribute("aria-pressed", Number(btn.dataset.zone) === zone),
     );
+  // Center each data point over its hour's hit target in either time zone.
+  const peak = Math.max(...values);
+  const heights = values.map((n) => (n / peak) * 80 + 4);
+  const path = join(values, (_, x) => {
+    const y = 100 - heights[(x + zone) % 24];
+    const lastY = 100 - heights[(x + zone + 23) % 24];
+    const mid = x * 10;
+    return x ? ` C${mid} ${lastY} ${mid} ${y} ${mid + 5} ${y}` : `M5 ${y}`;
+  });
+
+  const sky = `<svg aria-hidden="true" viewBox="0 0 240 100" preserveAspectRatio="none">
+   <defs>
+    <linearGradient id="line"><stop stop-color="#7761b4"/><stop offset=".38" stop-color="#d36f92"/><stop offset=".65" stop-color="#e89662"/><stop offset="1" stop-color="#8362b5"/></linearGradient>
+    <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#ab8adb" stop-opacity=".58"/><stop offset="1" stop-color="#f7a891" stop-opacity=".12"/></linearGradient>
+   </defs>
+   <path d="${path}V100H5Z" fill="url(#shade)"/>
+   <path d="${path}" stroke="url(#line)" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="none"/>
+  </svg>`;
   $("#hours").innerHTML =
     '<div class="chart">' +
+    sky +
     join(values, (_, x) => {
       const i = (x + zone) % 24;
-      return `<button data-hour="${i}" aria-label="${caption(i)}" aria-pressed="${hour === i}"><span style="height:${(100 * values[i]) / Math.max(...values)}%"></span></button>`;
+      return `<button data-hour="${i}" aria-label="${caption(i)}" aria-pressed="${hour === i}" style="--y:${heights[i]}%"><span></span></button>`;
     }) +
     '</div><div class="axis">' +
     join([0, 4, 8, 12, 16, 20], (x) => "<span>" + clock(x + zone) + "</span>") +
@@ -201,50 +306,26 @@ function words() {
   );
   return (
     '<div class="panels sweets">' +
-    panel(
-      t("Our pet names", "Takma adlarımız"),
-      '<div class="favorites">' +
-        join(
-          names.slice(0, 3),
-          ([label, n], i) =>
-            `<div><small>♡ ${i + 1}</small><b>${label}</b>${num(n)}</div>`,
-        ) +
-        "</div>" +
-        chips(names.slice(3)),
-    ) +
+    panel(t("Our pet names", "Takma adlarımız"), podium(names), "pet-panel") +
     panel(
       t("Things we say", "Sık söylediklerimiz"),
-      '<div class="comparisons">' +
-        join(Object.entries(S.counters).sort(popular), ([k, v]) =>
-          split(labels[k], v),
-        ) +
-        "</div>",
+      phrases(Object.entries(S.counters).sort(popular), labels),
     ) +
     panel(
       t("Our emojis", "Emojilerimiz"),
-      '<div class="comparisons emojis">' +
-        join([...emojis].sort(popular).slice(0, 12), ([e, v]) => split(e, v)) +
-        "</div>",
+      emojiChart([...emojis].sort(popular).slice(0, 12)),
     ) +
     panel(
       t("Words only one of us uses", "Sadece birimizin kullandığı kelimeler"),
-      '<div class="vocab">' +
-        join(
-          ["her", "me"],
-          (k) =>
-            "<div><h3>" +
-            nameOf(k) +
-            "</h3>" +
-            chips(S["words_only_" + k]) +
-            "</div>",
-        ) +
-        "</div>",
+      vocabulary(),
+      "dictionary-panel",
     ) +
     panel(
       t("Baby inflation", "Bebek enflasyonu"),
-      '<div class="babies">' +
-        join(babies, (n) => "<b>" + num(n) + "</b>") +
-        "</div>",
+      '<ol class="babies">' +
+        join(babies, (n) => `<li><b>${num(n)}</b></li>`) +
+        "</ol>",
+      "baby-panel",
     ) +
     "</div>"
   );
